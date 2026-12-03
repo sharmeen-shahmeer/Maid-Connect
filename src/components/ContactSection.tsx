@@ -11,6 +11,7 @@ import {
   Headphones,
 } from 'lucide-react';
 import { FAQ_DATA } from '../data/faqData';
+import { navigate } from '../router';
 
 export const ContactSection: React.FC = () => {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
@@ -48,12 +49,7 @@ export const ContactSection: React.FC = () => {
     setOpenFaqIndex(openFaqIndex === index ? null : index);
   };
 
-  const scrollToBooking = () => {
-    const el = document.getElementById('booking-section');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const scrollToBooking = () => navigate('/book');
 
   return (
     <section id="contact" className="py-16 lg:py-24 bg-[#070B12] relative border-t border-white/[0.08]">
@@ -204,10 +200,10 @@ export const ContactSection: React.FC = () => {
 
               <div className="pt-4 mt-4 border-t border-white/10">
                 <a
-                  href="#faqs"
+                  href="/faqs"
                   onClick={(e) => {
                     e.preventDefault();
-                    setOpenFaqIndex(0);
+                    navigate('/faqs');
                   }}
                   className="text-xs font-semibold text-amber-400 hover:text-amber-300 transition-colors inline-flex items-center gap-1"
                 >

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Sparkles, MapPin } from 'lucide-react';
 import { ServiceId } from '../types';
+import { navigate } from '../router';
 
 interface FooterProps {
   onSelectService: (serviceId: ServiceId) => void;
@@ -9,11 +10,11 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onSelectService }) => {
   const quickLinks = [
-    { label: 'Home', href: '#home' },
-    { label: 'Services', href: '#services' },
-    { label: 'How It Works', href: '#how-it-works' },
-    { label: 'FAQs', href: '#contact' },
-    { label: 'Contact', href: '#contact' },
+    { label: 'Home', href: '/' },
+    { label: 'Services', href: '/services' },
+    { label: 'How It Works', href: '/how-it-works' },
+    { label: 'FAQs', href: '/faqs' },
+    { label: 'Contact', href: '/contact' },
   ];
 
   const servicesCol1: { id: ServiceId; label: string }[] = [
@@ -30,15 +31,6 @@ export const Footer: React.FC<FooterProps> = ({ onSelectService }) => {
     { id: 'laundry', label: 'Laundry' },
     { id: 'elderly-care', label: 'Elderly Care' },
   ];
-
-  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
-    const id = href.replace('#', '');
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
 
   return (
     <footer className="bg-[#050914] border-t border-white/[0.08] text-slate-400 text-xs pt-16 pb-12">
@@ -70,7 +62,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectService }) => {
                 <li key={link.label}>
                   <a
                     href={link.href}
-                    onClick={(e) => scrollToSection(e, link.href)}
+                    onClick={(e) => { e.preventDefault(); navigate(link.href); }}
                     className="hover:text-white transition-colors text-slate-400"
                   >
                     {link.label}

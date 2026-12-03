@@ -13,7 +13,6 @@ import {
   Smartphone,
   CreditCard,
   ChevronDown,
-  Printer,
   Sparkles,
 } from 'lucide-react';
 import { BookingFormData, BookingRecord, DHA_Phase, PaymentMethodType, ServiceId } from '../types';
@@ -26,6 +25,7 @@ interface BookingFormProps {
   initialPhase?: string;
   onBookingCreated?: (record: BookingRecord) => void;
   onBackToHome?: () => void;
+  onSubmitted?: (record: BookingRecord) => void;
 }
 
 export const BookingForm: React.FC<BookingFormProps> = ({
@@ -33,9 +33,8 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   initialPhase,
   onBookingCreated,
   onBackToHome,
+  onSubmitted,
 }) => {
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
-
   // Form State
   const [formData, setFormData] = useState<BookingFormData>({
     serviceId: initialServiceId || 'all-rounder',
@@ -57,7 +56,6 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [confirmedBooking, setConfirmedBooking] = useState<BookingRecord | null>(null);
 
   // Sync initial props
   useEffect(() => {
@@ -103,11 +101,10 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       preferredDate: formData.preferredDate || new Date().toISOString().split('T')[0],
     });
 
-    setConfirmedBooking(newBooking);
     if (onBookingCreated) {
       onBookingCreated(newBooking);
     }
-    setStep(4);
+    onSubmitted?.(newBooking);
   };
 
   return (
@@ -115,69 +112,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main Content Container without enclosing box */}
         <div className="w-full">
-          {step === 4 && confirmedBooking ? (
-            /* Confirmation Screen */
-            <div className="max-w-2xl mx-auto text-center py-8">
-              <div className="w-16 h-16 rounded-full bg-emerald-400/10 border border-emerald-400/30 text-emerald-400 flex items-center justify-center mx-auto mb-6">
-                <CheckCircle2 className="w-8 h-8" />
-              </div>
-              <span className="text-xs font-semibold uppercase tracking-widest text-emerald-400 mb-2 block">
-                Booking Received
-              </span>
-              <h2 className="font-apple-display text-3xl sm:text-4xl font-semibold text-white mb-4">
-                Thank You, {confirmedBooking.fullName}!
-              </h2>
-              <p className="text-sm sm:text-base text-slate-300 mb-8 max-w-lg mx-auto">
-                Your request has been received. Our coordination desk will verify helper availability and contact you on WhatsApp at <strong className="text-amber-400">{confirmedBooking.phone}</strong>.
-              </p>
-
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-left mb-8 max-w-md mx-auto">
-                <div className="flex justify-between items-center pb-3 border-b border-white/10 text-xs text-slate-400">
-                  <span>Booking Reference:</span>
-                  <span className="font-mono text-white font-bold">{confirmedBooking.id}</span>
-                </div>
-                <div className="flex justify-between items-center py-2 text-xs">
-                  <span className="text-slate-400">Service:</span>
-                  <span className="text-white font-semibold">{selectedService.name}</span>
-                </div>
-                <div className="flex justify-between items-center py-2 text-xs">
-                  <span className="text-slate-400">Date & Window:</span>
-                  <span className="text-white font-semibold">{confirmedBooking.preferredDate} · {confirmedBooking.preferredTime}</span>
-                </div>
-                <div className="flex justify-between items-center py-2 text-xs">
-                  <span className="text-slate-400">Location:</span>
-                  <span className="text-white font-semibold">{confirmedBooking.dhaPhase}</span>
-                </div>
-                <div className="flex justify-between items-center pt-3 border-t border-white/10 text-xs">
-                  <span className="text-slate-400">Payment:</span>
-                  <span className="text-amber-400 font-bold uppercase">
-                    {confirmedBooking.paymentMethod === 'card'
-                      ? 'Debit / Credit Card'
-                      : confirmedBooking.paymentMethod}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  className="px-6 py-2.5 text-xs font-semibold text-slate-950 bg-[#FEE36E] hover:bg-amber-300 rounded-full transition-all"
-                >
-                  Book Another Service
-                </button>
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="px-6 py-2.5 text-xs font-semibold text-white bg-white/10 hover:bg-white/15 rounded-full transition-all flex items-center gap-1.5"
-                >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>Print Receipt</span>
-                </button>
-              </div>
-            </div>
-          ) : (
-            /* 3-Column Booking Layout from Screenshot */
+          {/* 3-Column Booking Layout from Screenshot */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
               {/* Left Column: Title & Vertical Steps */}
               <div className="lg:col-span-3 flex flex-col justify-between">
@@ -661,7 +596,6 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                 </div>
               </div>
             </div>
-          )}
         </div>
       </div>
     </section>

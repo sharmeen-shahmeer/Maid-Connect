@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Menu, X, CalendarCheck, ArrowRight, ChevronRight } from 'lucide-react';
+import { Menu, X, CalendarCheck, ChevronRight } from 'lucide-react';
+import { Link, NAV_LINKS, useLocation } from '../router';
 
 interface NavbarProps {
   onBookClick: () => void;
@@ -14,50 +15,37 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navLinks = [
-    { label: 'Overview', href: '#home' },
-    { label: 'Services', href: '#services' },
-    { label: 'How It Works', href: '#how-it-works' },
-    { label: 'Why Choose Us', href: '#why-choose-us' },
-    { label: 'Area Coverage', href: '#coverage' },
-    { label: 'FAQs', href: '#faqs' },
-    { label: 'Contact', href: '#contact' },
-  ];
-
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
-    setMobileMenuOpen(false);
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const { pathname } = useLocation();
 
   return (
     <header className="sticky top-0 z-50 bg-[#070B12]/80 backdrop-blur-xl border-b border-white/[0.08] transition-all">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-14">
           {/* Brand Wordmark */}
-          <a
-            href="#home"
+          <Link
+            to="/"
             className="flex items-center group focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-400 py-1"
           >
             <span className="text-[17px] font-bold tracking-tight text-white group-hover:text-amber-300 transition-colors">
               Maid<span className="text-amber-400">Connect</span>
             </span>
-          </a>
+          </Link>
 
           {/* Navigation Links (Apple style subtle text links) */}
           <nav className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <a
+            {NAV_LINKS.map((link) => (
+              <Link
                 key={link.label}
-                href={link.href}
-                onClick={(e) => handleNavClick(e, link.href)}
-                className="text-[13px] font-normal text-slate-300 hover:text-white transition-opacity opacity-85 hover:opacity-100"
+                to={link.to}
+                aria-current={pathname === link.to ? 'page' : undefined}
+                className={`text-[13px] transition-opacity hover:text-white hover:opacity-100 ${
+                  pathname === link.to
+                    ? 'font-semibold text-amber-400 opacity-100'
+                    : 'font-normal text-slate-300 opacity-85'
+                }`}
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
@@ -100,15 +88,18 @@ export const Navbar: React.FC<NavbarProps> = ({
       {mobileMenuOpen && (
         <div className="md:hidden bg-[#070B12]/95 backdrop-blur-2xl border-b border-white/10 px-5 pt-3 pb-6 space-y-3 animate-in fade-in duration-150">
           <div className="flex flex-col space-y-1">
-            {navLinks.map((link) => (
-              <a
+            {NAV_LINKS.map((link) => (
+              <Link
                 key={link.label}
-                href={link.href}
-                onClick={(e) => handleNavClick(e, link.href)}
-                className="px-3 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 rounded-xl transition-colors"
+                to={link.to}
+                onClick={() => setMobileMenuOpen(false)}
+                aria-current={pathname === link.to ? 'page' : undefined}
+                className={`px-3 py-2 text-sm font-medium hover:text-white hover:bg-white/5 rounded-xl transition-colors ${
+                  pathname === link.to ? 'text-amber-400 bg-white/5' : 'text-slate-300'
+                }`}
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </div>
 

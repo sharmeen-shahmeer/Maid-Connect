@@ -13,6 +13,21 @@ import { MyBookingsModal } from './components/MyBookingsModal';
 import { MobileStickyBar } from './components/MobileStickyBar';
 import { BookingRecord, ServiceId } from './types';
 import { bookingStorage } from './services/bookingStorage';
+import { FAQSection } from './components/FAQSection';
+import { ThankYouPage } from './pages/ThankYouPage';
+import { navigate, useLocation } from './router';
+
+const PAGE_TITLES: Record<string, string> = {
+  '/': 'MaidConnect — Best Trusted HouseHelp Services in Karachi',
+  '/services': 'Services — MaidConnect',
+  '/how-it-works': 'How It Works — MaidConnect',
+  '/why-choose-us': 'Why Choose Us — MaidConnect',
+  '/coverage': 'Area Coverage — MaidConnect',
+  '/faqs': 'FAQs — MaidConnect',
+  '/contact': 'Contact — MaidConnect',
+  '/book': 'Book a Service — MaidConnect',
+  '/thank-you': 'Thank You — MaidConnect',
+};
 
 export default function App() {
   const [selectedServiceId, setSelectedServiceId] = useState<ServiceId>('all-rounder');
@@ -26,19 +41,15 @@ export default function App() {
     setBookings(list);
   }, []);
 
-  const scrollToBooking = () => {
-    const el = document.getElementById('booking-section');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const { pathname, search } = useLocation();
 
-  const scrollToServices = () => {
-    const el = document.getElementById('services');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  useEffect(() => {
+    document.title = PAGE_TITLES[pathname] || PAGE_TITLES['/'];
+  }, [pathname]);
+
+  const scrollToBooking = () => navigate('/book');
+
+  const scrollToServices = () => navigate('/services');
 
   const handleSelectServiceFromCard = (serviceId: ServiceId) => {
     setSelectedServiceId(serviceId);
@@ -54,6 +65,57 @@ export default function App() {
     setBookings((prev) => [record, ...prev]);
   };
 
+  const renderPage = () => {
+    switch (pathname) {
+      case '/':
+        return <Hero onBookClick={scrollToBooking} onExploreClick={scrollToServices} />;
+      case '/services':
+        return (
+          <ServicesSection
+            onSelectService={handleSelectServiceFromCard}
+            onBookClick={scrollToBooking}
+          />
+        );
+      case '/how-it-works':
+        return <HowItWorks />;
+      case '/why-choose-us':
+        return <WhyChooseUs onBookClick={scrollToBooking} />;
+      case '/coverage':
+        return <DefenceCoverage onBookInPhase={handleBookInPhase} />;
+      case '/faqs':
+        return <FAQSection />;
+      case '/contact':
+        return <ContactSection />;
+      case '/book':
+        return (
+          <BookingForm
+            initialServiceId={selectedServiceId}
+            initialPhase={selectedPhase}
+            onBookingCreated={handleBookingCreated}
+            onSubmitted={(record) =>
+              navigate(`/thank-you?ref=${encodeURIComponent(record.id)}`)
+            }
+          />
+        );
+      case '/thank-you':
+        return <ThankYouPage bookingId={new URLSearchParams(search).get('ref')} />;
+      default:
+        return (
+          <section className="py-24 text-center px-4">
+            <h1 className="text-3xl font-semibold text-white mb-3">Page not found</h1>
+            <p className="text-sm text-slate-400 mb-6">The page you are looking for does not exist.</p>
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="px-6 py-2.5 text-xs font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-full"
+            >
+              Back to Home
+            </button>
+          </section>
+        );
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#070B12] text-[#F5F5F7] flex flex-col selection:bg-amber-400 selection:text-black font-[-apple-system,BlinkMacSystemFont,'Inter','Plus_Jakarta_Sans',sans-serif] pb-16 md:pb-0">
       {/* Top Navbar */}
@@ -65,39 +127,7 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-1">
-        {/* Hero Section */}
-        <Hero
-          onBookClick={scrollToBooking}
-          onExploreClick={scrollToServices}
-        />
-
-        {/* Services Section with Colourful Cards */}
-        <ServicesSection
-          onSelectService={handleSelectServiceFromCard}
-          onBookClick={scrollToBooking}
-        />
-
-        {/* 4-Step Process Section */}
-        <HowItWorks />
-
-        {/* Why Choose Us - Four Good Reasons Section */}
-        <WhyChooseUs onBookClick={scrollToBooking} />
-
-        {/* Dedicated Interactive Booking Experience */}
-        <BookingForm
-          initialServiceId={selectedServiceId}
-          initialPhase={selectedPhase}
-          onBookingCreated={handleBookingCreated}
-          onBackToHome={() => {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-        />
-
-        {/* Defence Karachi Geographic Focus & Coverage */}
-        <DefenceCoverage onBookInPhase={handleBookInPhase} />
-
-        {/* Contact & FAQ Integrated Section matching screenshot */}
-        <ContactSection />
+        {renderPage()}
       </main>
 
       {/* Footer */}
